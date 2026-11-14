@@ -37,3 +37,54 @@ return(conteo)
 
 }
 
+# Recibe vector de montos positivos.
+# Devuelve la MAD de Benford del vector recibido.
+
+
+benford.mad <- function(x) {
+  
+  x <- x[!is.na(x) & x > 0]
+  
+  digito <- floor(x / 10^floor(log10(x)))
+  
+  p <- as.numeric(table(factor(digito, levels = 1:9))) /
+    length(digito)
+  
+  d <- 1:9
+  
+  B <- log10(1 + 1 / d)
+  
+  mad <- sum(abs(p - B)) / 9
+  
+  return(mad)
+}
+
+
+# Recibe df de transacciones, canal y los cantones.
+# Devuelve tabla por canton con n, MAD y clasificacion.
+
+benford.canton <- function(df, canal., cantones) {
+  
+  resultado <- df %>% 
+    filter(canal == canal.) %>% 
+    group_by(cod_canton) %>% 
+    summarise(
+      n = n(),
+      mad = benford.mad(monto_crc),
+      .groups = "drop"
+    ) %>% 
+    left_join(cantones, by = "cod_canton") %>% 
+    mutate(
+      clase = case_when(
+        mad <= 0.006 ~ "Conformidad cercana",
+        mad <= 0.012 ~ "Conformidad aceptable",
+        mad <= 0.015 ~ "Conformidad marginal",
+        mad > 0.015 ~ "No conformidad"
+      )
+    ) %>% 
+    select(cod_canton, canton, n, mad, clase) %>% 
+    arrange(desc(mad))
+  
+  return(resultado)
+}
+
