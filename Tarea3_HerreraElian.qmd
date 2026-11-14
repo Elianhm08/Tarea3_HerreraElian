@@ -140,7 +140,7 @@ grafico.ej2 <- ggplot(tabla.benford, aes(x = digito)) +
 grafico.ej2
 
 ggsave(
-  "info/figuras/benford.ej2.png",
+  "info/figuras/grafico-barras-benford.png",
   plot = grafico.ej2,
   width = 9,
   height = 5,
