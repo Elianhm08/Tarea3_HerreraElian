@@ -2,3 +2,8 @@
 .Rhistory
 .RData
 .Ruserdata
+  
+base/
+
+config/credenciales.yml
+.Renviron 
