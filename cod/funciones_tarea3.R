@@ -88,3 +88,39 @@ benford.canton <- function(df, canal., cantones) {
   return(resultado)
 }
 
+
+# Recibe transacciones, tasa efectiva anual y canal
+# Devuelve: lista con tabla de cada mes con monto y factor, tasa mensual, VA e interes.
+
+valor.acumulado <- function(df, tasa.anual, canal.) {
+  
+  datos <- df %>%
+    filter(canal == canal.)
+  
+  tabla <- datos %>%
+    mutate(mes = as.integer(format(fecha, "%m"))) %>%
+    group_by(mes) %>%
+    summarise(
+      monto = sum(monto_crc),
+      .groups = "drop"
+    ) %>%
+    arrange(mes)
+  
+  tasa.mensual <- (1 + tasa.anual)^(1/12) - 1
+  
+  tabla <- tabla %>%
+    mutate(
+      factor = (1 + tasa.mensual)^(12 - mes)
+    )
+  
+  va <- sum(tabla$monto * tabla$factor)
+  
+  interes <- va - sum(tabla$monto)
+  
+  return(list(
+    tabla = tabla,
+    tasa.mensual = tasa.mensual,
+    va = va,
+    interes = interes
+  ))
+}
